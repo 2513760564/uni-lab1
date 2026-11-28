@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+unpackage/
+dist/
+
+# IDE local settings
+.hbuilderx/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
