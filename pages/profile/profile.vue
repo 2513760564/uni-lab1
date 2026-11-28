@@ -468,4 +468,33 @@ function handleMenu(text: string): void {
   margin-top: 8rpx;
   text-align: center;
 }
+
+/* 挑战任务：超窄屏幕下自动切换为两行 */
+@media screen and (max-width: 340px) {
+  .stats {
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 0 0 50%;
+  }
+
+  .stat:last-child {
+    flex: 0 0 100%;
+    border-top: 1rpx solid #eef0f4;
+  }
+
+  .tag-card {
+    padding: 22rpx;
+  }
+
+  .tag-input {
+    padding: 0 12rpx;
+  }
+
+  .add-button {
+    padding: 0 20rpx;
+    margin-left: 12rpx;
+  }
+}
 </style>
