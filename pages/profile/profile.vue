@@ -478,6 +478,8 @@ function handleMenu(text: string): void {
   .stat {
     flex: 0 0 50%;
   }
+  
+  
 
   .stat:last-child {
     flex: 0 0 100%;
@@ -496,5 +498,11 @@ function handleMenu(text: string): void {
     padding: 0 20rpx;
     margin-left: 12rpx;
   }
+  
+  .stat:first-child {
+    flex: 0 0 auto;
+  }
+  
 }
+
 </style>
