@@ -1,4 +1,3 @@
-
 {
   "pages": [
     {
@@ -23,6 +22,12 @@
       "path": "pages/goods/goods",
       "style": {
         "navigationBarTitleText": "校园商品"
+      }
+    },
+    {
+      "path": "pages/detail/detail",
+      "style": {
+        "navigationBarTitleText": "商品详情"
       }
     }
   ],
