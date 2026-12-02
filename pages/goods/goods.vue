@@ -1,47 +1,46 @@
 
 <template>
   <view class="page">
-
-    <!-- 品牌头部 -->
     <view class="header">
       <text class="brand">CAMPUSHUB / LAB 03</text>
       <text class="title">校园好物</text>
       <text class="subtitle">发现学习与生活中的实用好物</text>
     </view>
 
-    <!-- 搜索双向绑定 -->
+    <!-- 搜索 -->
     <view class="search">
       <input class="search-input" v-model="keyword"
         placeholder="搜索商品名称或分类" />
       <text v-if="keyword" class="clear"
-        @click="keyword = ''">清除</text>
+        @tap="clearSearch">清除</text>
     </view>
 
-    <!-- 分类筛选 -->
+    <!-- 分类 -->
     <view class="categories">
       <text v-for="c in categories" :key="c"
         class="category"
         :class="{ active: category === c }"
-        @click="category = c">
+        @tap="chooseCategory(c)">
         {{ c }}
       </text>
     </view>
 
-    <!-- 实时计数与排序 -->
+    <!-- 数量与排序 -->
     <view class="toolbar">
-      <text>共 {{ filteredList.length }} 件商品</text>
-      <text class="sort" @click="changeSort">
-        {{ sortLabels[sortMode] }}
+      <text>共 {{ totalCount }} 件商品</text>
+      <text class="sort" @tap="changeSort">
+        {{ sortLabel }}
       </text>
     </view>
 
-    <!-- 滚动列表与分批渲染 -->
-    <scroll-view scroll-y class="list"
+    <scroll-view :scroll-y="true" class="list"
+      :lower-threshold="50"
       @scrolltolower="loadMore">
 
-      <!-- 加载骨架屏 -->
+      <!-- 加载状态 -->
       <view v-if="loading">
-        <view v-for="n in 5" :key="n" class="skeleton">
+        <view v-for="n in skeletonRows"
+          :key="n" class="skeleton">
           <view class="skeleton-thumb"></view>
           <view class="skeleton-line"></view>
         </view>
@@ -49,26 +48,25 @@
       </view>
 
       <!-- 空数据状态 -->
-      <view v-else-if="filteredList.length === 0"
-        class="empty">
+      <view v-else-if="isEmpty" class="empty">
         <text class="empty-icon">∅</text>
         <text class="empty-title">暂无相关商品</text>
         <text class="hint">请尝试更换搜索关键词</text>
-        <button size="mini" @click="resetFilter">
+        <button size="mini" @tap="resetFilter">
           清除筛选
         </button>
       </view>
 
-      <!-- 稳定业务ID作为key -->
+      <!-- 商品列表 -->
       <view v-else>
         <view v-for="item in visibleList"
           :key="item.id" class="item"
-          @click="onTap(item)"
-          @longpress="deleteGoods(item)">
+          @tap="onTap(item.id)"
+          @longpress="deleteGoods(item.id)">
 
           <view class="thumb"
             :style="{ backgroundColor: item.color }">
-            <text>{{ item.name.charAt(0) }}</text>
+            <text>{{ item.thumbText }}</text>
           </view>
 
           <view class="info">
@@ -78,39 +76,52 @@
             </text>
           </view>
 
-          <text class="price">
-            ¥{{ formatPrice(item.price) }}
-          </text>
+          <view class="price-area">
+            <text class="price">¥{{ item.priceText }}</text>
+            <text class="delete-link"
+              @tap.stop="deleteGoods(item.id)">
+              删除
+            </text>
+          </view>
         </view>
 
-        <text class="hint" v-if="visibleList.length < filteredList.length">
-          上滑加载更多
+        <text v-if="hasMore" class="hint"
+          @tap="loadMore">
+          上滑或点击加载更多
+        </text>
+
+        <text class="hint">
+          已渲染 {{ renderedCount }} / {{ totalCount }} 条
         </text>
       </view>
     </scroll-view>
 
-    <!-- 数据驱动测试 -->
+    <!-- 测试功能 -->
     <view class="footer">
-      <button class="add-button" :disabled="loading"
-        @click="addGoods">＋ 新增测试商品</button>
+      <button class="add-button"
+        :disabled="loading" @tap="addGoods">
+        ＋ 新增测试商品
+      </button>
 
       <view class="actions">
-        <text @click="reload">重新加载</text>
-        <text @click="openProfile">个人中心 ›</text>
+        <text @tap="reload">重新加载</text>
+        <text @tap="testLongList">长列表测试</text>
+        <text @tap="resetGoods">恢复数据</text>
+        <text @tap="openProfile">个人中心 ›</text>
       </view>
 
       <text class="hint">
         CampusHub · 列表渲染与数据绑定
       </text>
     </view>
-
   </view>
 </template>
 
-<script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 
-// 数据模型
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
+
 interface Goods {
   id: number
   name: string
@@ -121,7 +132,7 @@ interface Goods {
 
 type SortMode = 'default' | 'asc' | 'desc'
 
-// 实验演示商品
+// 初始演示数据
 const initialGoods: Goods[] = [
   { id: 1001, name: '智能降噪耳机', price: 599,
     category: '数码', color: '#1F3A8C' },
@@ -144,19 +155,16 @@ const category = ref('全部')
 const categories = ['全部', '数码', '生活', '运动']
 const sortMode = ref<SortMode>('default')
 const loading = ref(true)
-const visibleCount = ref(20)
+const skeletonRows = [1, 2, 3, 4, 5]
 
+const visibleCount = ref(20)
 let nextId = 1006
 let timer: ReturnType<typeof setTimeout> | undefined
+let modalOpen = false
+let lastDeleteAt = 0
 
-const sortLabels = {
-  default: '默认排序 ↕',
-  asc: '价格升序 ↑',
-  desc: '价格降序 ↓'
-}
-
-// 搜索、分类及排序组合
-const filteredList = computed<Goods[]>(() => {
+// 搜索、分类筛选、价格排序
+const filteredList = computed(() => {
   const k = keyword.value.trim().toLowerCase()
 
   const result = goodsList.value.filter(g => {
@@ -171,54 +179,98 @@ const filteredList = computed<Goods[]>(() => {
     return matchKeyword && matchCategory
   })
 
-  if (sortMode.value === 'asc')
+  if (sortMode.value === 'asc') {
     result.sort((a, b) => a.price - b.price)
+  }
 
-  if (sortMode.value === 'desc')
+  if (sortMode.value === 'desc') {
     result.sort((a, b) => b.price - a.price)
+  }
 
   return result
 })
 
-// 分批渲染，初始最多20条
+// 分批渲染，提前计算显示字段
 const visibleList = computed(() =>
   filteredList.value.slice(0, visibleCount.value)
+    .map(g => ({
+      ...g,
+      thumbText: g.name.charAt(0),
+      priceText: g.price.toFixed(2)
+    }))
 )
+
+const totalCount = computed(() =>
+  filteredList.value.length
+)
+
+const renderedCount = computed(() =>
+  visibleList.value.length
+)
+
+const isEmpty = computed(() =>
+  totalCount.value === 0
+)
+
+const hasMore = computed(() =>
+  renderedCount.value < totalCount.value
+)
+
+const sortLabel = computed(() => {
+  if (sortMode.value === 'asc') return '价格升序 ↑'
+  if (sortMode.value === 'desc') return '价格降序 ↓'
+  return '默认排序 ↕'
+})
 
 watch([keyword, category, sortMode], () => {
   visibleCount.value = 20
 })
 
-function loadMore() {
-  if (!loading.value) visibleCount.value += 20
+// 搜索与分类
+function clearSearch() {
+  keyword.value = ''
 }
 
-function formatPrice(price: number): string {
-  return price.toFixed(2)
-}
-
-function changeSort() {
-  sortMode.value = sortMode.value === 'default'
-    ? 'asc'
-    : sortMode.value === 'asc' ? 'desc' : 'default'
+function chooseCategory(c: string) {
+  category.value = c
 }
 
 function resetFilter() {
   keyword.value = ''
   category.value = '全部'
   sortMode.value = 'default'
+  visibleCount.value = 20
+}
+
+// 排序切换
+function changeSort() {
+  if (sortMode.value === 'default') {
+    sortMode.value = 'asc'
+  } else if (sortMode.value === 'asc') {
+    sortMode.value = 'desc'
+  } else {
+    sortMode.value = 'default'
+  }
 }
 
 // 点击反馈
-function onTap(item: Goods) {
-  uni.showToast({
-    title: `已选择：${item.name}`,
-    icon: 'none'
-  })
+function onTap(id: number) {
+  if (modalOpen || Date.now() - lastDeleteAt < 500) return
+
+  const item = goodsList.value.find(g => g.id === id)
+
+  if (item) {
+    uni.showToast({
+      title: '已选择：' + item.name,
+      icon: 'none'
+    })
+  }
 }
 
-// 动态新增并自动刷新
+// 动态新增商品
 function addGoods() {
+  if (loading.value) return
+
   goodsList.value.push({
     id: nextId++,
     name: '校园笔记本',
@@ -235,26 +287,92 @@ function addGoods() {
   })
 }
 
-// 长按删除，通过业务ID定位
-function deleteGoods(item: Goods) {
+// 长按或点击删除按钮
+function deleteGoods(id: number) {
+  if (modalOpen) return
+
+  const item = goodsList.value.find(g => g.id === id)
+  if (!item) return
+
+  modalOpen = true
+  lastDeleteAt = Date.now()
+
   uni.showModal({
     title: '删除商品',
-    content: `确定删除${item.name}？`,
+    content: '确定删除 ' + item.name + '？',
+    confirmColor: '#D0322B',
+
     success: res => {
       if (res.confirm) {
         goodsList.value = goodsList.value.filter(
-          g => g.id !== item.id
+          g => g.id !== id
         )
+
         uni.showToast({
           title: '删除成功',
           icon: 'success'
         })
       }
+    },
+
+    complete: () => {
+      modalOpen = false
+      lastDeleteAt = Date.now()
     }
   })
 }
 
-// 模拟异步加载，保留当前数据
+// 滚动加载下一批20条
+function loadMore() {
+  if (loading.value || !hasMore.value) return
+
+  visibleCount.value = Math.min(
+    visibleCount.value + 20,
+    totalCount.value
+  )
+}
+
+// 生成105条数据进行长列表测试
+function testLongList() {
+  if (loading.value) return
+
+  const extra: Goods[] = []
+
+  for (let i = 0; i < 100; i++) {
+    extra.push({
+      id: nextId++,
+      name: '测试商品 ' + (i + 1),
+      price: 10 + i,
+      category: '生活',
+      color: '#0891B2'
+    })
+  }
+
+  goodsList.value = [
+    ...initialGoods.map(g => ({ ...g })),
+    ...extra
+  ]
+
+  resetFilter()
+
+  uni.showToast({
+    title: '已生成105条数据',
+    icon: 'none'
+  })
+}
+
+// 恢复初始数据
+function resetGoods() {
+  goodsList.value = initialGoods.map(g => ({ ...g }))
+  resetFilter()
+
+  uni.showToast({
+    title: '已恢复初始数据',
+    icon: 'none'
+  })
+}
+
+// 模拟异步加载
 function reload() {
   if (timer !== undefined) clearTimeout(timer)
 
@@ -271,12 +389,16 @@ function openProfile() {
   })
 }
 
-onMounted(reload)
+onLoad(() => {
+  reload()
+})
 
-onUnmounted(() => {
+onUnload(() => {
   if (timer !== undefined) clearTimeout(timer)
 })
 </script>
+
+
 
 <style scoped>
 .page {
@@ -512,4 +634,48 @@ onUnmounted(() => {
 button::after {
   border: none;
 }
+
+
+/* 修复跨平台滚动区域高度 */
+.page {
+  height: auto;
+  min-height: 100vh;
+}
+
+.list {
+  flex: none;
+  height: 52vh;
+  width: 100%;
+}
+
+/* 商品价格和删除入口 */
+.price-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.delete-link {
+  color: #64748b;
+  font-size: 22rpx;
+  padding: 12rpx 0 4rpx 20rpx;
+}
+
+/* 底部功能按钮适配 */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.actions text {
+  padding: 10rpx 4rpx;
+  font-size: 23rpx;
+}
+
+.item {
+  flex-shrink: 0;
+}
+
 </style>

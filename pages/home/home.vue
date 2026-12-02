@@ -41,7 +41,7 @@
     <view class="lab-card"
       @click="openPage('/pages/index/index')">
 
-      <view class="lab-icon">&lt;/&gt;</view>
+      <view class="lab-icon">{{ codeIcon }}</view>
 
       <view class="lab-info">
         <text class="card-title">环境与交互测试</text>
@@ -98,7 +98,7 @@ const services: Service[] = [
     path: '/pages/profile/profile'
   }
 ]
-
+ const codeIcon = '</>'
 // 统一页面跳转
 function openPage(path: string) {
   uni.navigateTo({
