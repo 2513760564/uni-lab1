@@ -2,7 +2,7 @@
 <template>
   <view class="page">
     <view class="header">
-      <text class="brand">CAMPUSHUB / LAB 03</text>
+      <text class="brand">CAMPUSHUB / LAB 03 / 04</text>
       <text class="title">校园好物</text>
       <text class="subtitle">发现学习与生活中的实用好物</text>
     </view>
@@ -25,6 +25,9 @@
       </text>
     </view>
 
+<view v-if="lastResult" class="result-card">
+  <text>详情页返回：{{ lastResult }}</text>
+</view>
     <!-- 数量与排序 -->
     <view class="toolbar">
       <text>共 {{ totalCount }} 件商品</text>
@@ -71,6 +74,9 @@
 
           <view class="info">
             <text class="name">{{ item.name }}</text>
+			<text v-if="item.favorite" class="favorite-label">
+			  ★ 已收藏
+			</text>
             <text class="meta">
               {{ item.category }} · 编号 {{ item.id }}
             </text>
@@ -107,6 +113,7 @@
         <text @tap="reload">重新加载</text>
         <text @tap="testLongList">长列表测试</text>
         <text @tap="resetGoods">恢复数据</text>
+		<text @tap="testInvalidId">异常测试</text>
         <text @tap="openProfile">个人中心 ›</text>
       </view>
 
@@ -120,36 +127,24 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { onLoad, onUnload } from '@dcloudio/uni-app'
+import {
+  onLoad,
+  onShow,
+  onUnload
+} from '@dcloudio/uni-app'
 
-interface Goods {
-  id: number
-  name: string
-  price: number
-  category: string
-  color: string
-}
+import {
+  initialGoods,
+  goodsList,
+  findGoodsById,
+  allocateGoodsId,
+  lastGoodsAction,
+  type Goods
+} from '@/common/goods'
 
 type SortMode = 'default' | 'asc' | 'desc'
 
 // 初始演示数据
-const initialGoods: Goods[] = [
-  { id: 1001, name: '智能降噪耳机', price: 599,
-    category: '数码', color: '#1F3A8C' },
-  { id: 1002, name: '机械键盘', price: 399,
-    category: '数码', color: '#07A35A' },
-  { id: 1003, name: '保温杯', price: 89,
-    category: '生活', color: '#E6A23C' },
-  { id: 1004, name: '双肩电脑包', price: 229,
-    category: '生活', color: '#D0322B' },
-  { id: 1005, name: '运动跑鞋', price: 459,
-    category: '运动', color: '#7A5CFF' }
-]
-
-const goodsList = ref<Goods[]>(
-  initialGoods.map(g => ({ ...g }))
-)
-
 const keyword = ref('')
 const category = ref('全部')
 const categories = ['全部', '数码', '生活', '运动']
@@ -158,7 +153,6 @@ const loading = ref(true)
 const skeletonRows = [1, 2, 3, 4, 5]
 
 const visibleCount = ref(20)
-let nextId = 1006
 let timer: ReturnType<typeof setTimeout> | undefined
 let modalOpen = false
 let lastDeleteAt = 0
@@ -254,17 +248,55 @@ function changeSort() {
 }
 
 // 点击反馈
+const lastResult = ref('')
+let navigating = false
+
+// 点击商品，携带 ID 进入详情
 function onTap(id: number) {
-  if (modalOpen || Date.now() - lastDeleteAt < 500) return
+  if (
+    navigating ||
+    modalOpen ||
+    Date.now() - lastDeleteAt < 500
+  ) return
 
-  const item = goodsList.value.find(g => g.id === id)
+  const item = findGoodsById(id)
+  if (!item) return
 
-  if (item) {
-    uni.showToast({
-      title: '已选择：' + item.name,
-      icon: 'none'
-    })
-  }
+  navigating = true
+
+  uni.navigateTo({
+    url: `/pages/detail/detail?id=${id}`,
+
+    // 接收详情页返回结果
+    events: {
+      fromDetail(data: { action: string }) {
+        lastResult.value = data.action
+      }
+    },
+
+    fail: () => {
+      uni.showToast({
+        title: '页面跳转失败',
+        icon: 'none'
+      })
+    },
+
+    complete: () => {
+      navigating = false
+    }
+  })
+}
+
+// 返回列表时同步操作结果
+onShow(() => {
+  lastResult.value = lastGoodsAction.value
+})
+
+// 测试无效 ID
+function testInvalidId() {
+  uni.navigateTo({
+    url: '/pages/detail/detail?id=999999'
+  })
 }
 
 // 动态新增商品
@@ -272,7 +304,7 @@ function addGoods() {
   if (loading.value) return
 
   goodsList.value.push({
-    id: nextId++,
+    id: allocateGoodsId(),
     name: '校园笔记本',
     price: 29.9,
     category: '生活',
@@ -340,7 +372,7 @@ function testLongList() {
 
   for (let i = 0; i < 100; i++) {
     extra.push({
-      id: nextId++,
+      id: allocateGoodsId(),
       name: '测试商品 ' + (i + 1),
       price: 10 + i,
       category: '生活',
@@ -678,4 +710,26 @@ button::after {
   flex-shrink: 0;
 }
 
+.favorite-label {
+  color: #078b55;
+  font-size: 22rpx;
+  margin-top: 8rpx;
+}
+
+.result-card {
+  padding: 22rpx;
+  margin-bottom: 20rpx;
+  border-radius: 16rpx;
+  background: #e0f3e9;
+  color: #087c55;
+  font-size: 25rpx;
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions text {
+  padding: 10rpx 8rpx;
+}
 </style>
