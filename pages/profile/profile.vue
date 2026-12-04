@@ -1,10 +1,5 @@
 
 <template>
-	<navigator url="/pages/local-profile/local-profile">
-	  <button>编辑本地用户资料 ›</button>
-	</navigator>
-  <view class="page">
-    <view class="container">
 
       <!-- 第一部分：头部资料区，纵向布局 -->
       <view class="header">
@@ -100,6 +95,20 @@
           点击上方已有标签即可删除，最多6个标签
         </text>
       </view>
+	  
+	  <view class="local-profile-entry"
+	    @tap="openLocalProfile">
+	    <view class="local-profile-icon">我</view>
+	  
+	    <view class="local-profile-info">
+	      <text class="local-profile-title">本地用户资料</text>
+	      <text class="local-profile-desc">
+	        编辑昵称、专业与本地存储信息
+	      </text>
+	    </view>
+	  
+	    <text class="local-profile-arrow">›</text>
+	  </view>
 
       <!-- 第四部分：功能菜单，自定义组件 -->
       <view class="menu">
@@ -131,9 +140,6 @@
           学习概览为实验示例数据
         </text>
       </view>
-
-    </view>
-  </view>
 </template>
 
 <script setup lang="ts">
@@ -210,6 +216,19 @@ function addTag(): void {
   uni.showToast({
     title: '添加成功',
     icon: 'success'
+  })
+}
+
+function openLocalProfile() {
+  uni.navigateTo({
+    url: '/pages/local-profile/local-profile',
+    fail(err) {
+      console.error('页面跳转失败：', err)
+      uni.showToast({
+        title: '页面跳转失败，请检查路由配置',
+        icon: 'none'
+      })
+    }
   })
 }
 
@@ -501,6 +520,54 @@ function handleMenu(text: string): void {
     padding: 0 20rpx;
     margin-left: 12rpx;
   }
+}
+
+.local-profile-entry {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 28rpx;
+  margin: 24rpx 0;
+  border-radius: 20rpx;
+  box-sizing: border-box;
+}
+
+.local-profile-icon {
+  width: 80rpx;
+  height: 80rpx;
+  flex-shrink: 0;
+  background: #d9eee8;
+  color: #07884c;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-right: 24rpx;
+}
+
+.local-profile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.local-profile-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #222a35;
+}
+
+.local-profile-desc {
+  font-size: 24rpx;
+  color: #94a3b8;
+  margin-top: 10rpx;
+}
+
+.local-profile-arrow {
+  font-size: 36rpx;
+  color: #94a3b8;
 }
 
 </style>
