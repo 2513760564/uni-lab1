@@ -8,6 +8,15 @@
       <text class="subtitle">让校园生活更加简单、高效</text>
       <text class="tag">智慧校园 · 学习生活</text>
     </view>
+	
+	<navigator url="/pages/notice/notice" class="notice-entry">
+	  <view class="notice-icon">讯</view>
+	  <view class="notice-info">
+	    <text class="notice-title">校园通知</text>
+	    <text class="notice-desc">网络通知与本地收藏</text>
+	  </view>
+	  <text>›</text>
+	</navigator>
 
     <!-- 应用概览 -->
     <view class="stats">
@@ -278,5 +287,46 @@ function openPage(path: string) {
   font-size: 23rpx;
   color: #94a3b8;
   margin-top: 48rpx;
+}
+
+.notice-entry {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  margin-top: 20rpx;
+}
+
+.notice-icon {
+  width: 86rpx;
+  height: 86rpx;
+  background: #d9eee8;
+  color: #07884c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20rpx;
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-right: 24rpx;
+}
+
+.notice-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.notice-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #222a35;
+}
+
+.notice-desc {
+  font-size: 24rpx;
+  color: #94a3b8;
+  margin-top: 12rpx;
 }
 </style>
