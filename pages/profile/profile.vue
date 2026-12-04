@@ -256,11 +256,16 @@ function handleMenu(text: string): void {
 <style scoped>
 /* 页面整体：纵向弹性布局 */
 .page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
   min-height: 100vh;
   background-color: #f2f4f8;
   display: flex;
   flex-direction: column;
   align-items: center;
+  
 }
 
 .container {
