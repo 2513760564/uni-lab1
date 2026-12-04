@@ -9,14 +9,16 @@
       <text class="tag">智慧校园 · 学习生活</text>
     </view>
 	
-	<navigator url="/pages/notice/notice" class="notice-entry">
+	<view class="notice-entry" @tap="openNotice">
 	  <view class="notice-icon">讯</view>
+	
 	  <view class="notice-info">
 	    <text class="notice-title">校园通知</text>
 	    <text class="notice-desc">网络通知与本地收藏</text>
 	  </view>
-	  <text>›</text>
-	</navigator>
+	
+	  <text class="notice-arrow">›</text>
+	</view>
 
     <!-- 应用概览 -->
     <view class="stats">
@@ -70,6 +72,12 @@
 </template>
 
 <script setup lang="ts">
+	
+function openNotice() {
+  uni.navigateTo({
+    url: '/pages/notice/notice'
+  })
+}	
 
 interface Service {
   id: number
@@ -291,11 +299,13 @@ function openPage(path: string) {
 
 .notice-entry {
   display: flex;
+  flex-direction: row;
   align-items: center;
   background: #fff;
   padding: 28rpx;
   border-radius: 24rpx;
   margin-top: 20rpx;
+  box-sizing: border-box;
 }
 
 .notice-icon {
@@ -310,12 +320,20 @@ function openPage(path: string) {
   font-size: 36rpx;
   font-weight: bold;
   margin-right: 24rpx;
+  flex-shrink: 0;
 }
 
 .notice-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.notice-arrow {
+  color: #94a3b8;
+  font-size: 36rpx;
+  margin-left: 16rpx;
 }
 
 .notice-title {
