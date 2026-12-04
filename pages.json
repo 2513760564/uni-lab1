@@ -36,6 +36,12 @@
 	    "navigationBarTitleText": "校园通知",
 	    "enablePullDownRefresh": true
 	  }
+	},
+	{
+	  "path": "pages/local-profile/local-profile",
+	  "style": {
+	    "navigationBarTitleText": "本地用户资料"
+	  }
 	}
 	
   ],

@@ -1,5 +1,8 @@
 
 <template>
+	<navigator url="/pages/local-profile/local-profile">
+	  <button>编辑本地用户资料 ›</button>
+	</navigator>
   <view class="page">
     <view class="container">
 
@@ -498,11 +501,6 @@ function handleMenu(text: string): void {
     padding: 0 20rpx;
     margin-left: 12rpx;
   }
-  
-  .stat:first-child {
-    flex: 0 0 auto;
-  }
-  
 }
 
 </style>
