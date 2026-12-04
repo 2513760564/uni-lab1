@@ -93,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import { saveGoodsFavorite } from '@/common/storage'
 import {
   ref,
   computed,
@@ -170,6 +171,10 @@ function toggleFavorite() {
   if (!goods.value) return
 
   goods.value.favorite = !goods.value.favorite
+  saveGoodsFavorite(
+    goods.value.id,
+    Boolean(goods.value.favorite)
+  )
 
   action.value = goods.value.favorite
     ? '已收藏：' + goods.value.name

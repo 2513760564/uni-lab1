@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { getGoodsFavorites } from './storage'
 
 // 商品数据模型
 export interface Goods {
@@ -73,3 +74,8 @@ export function allocateGoodsId(): number {
 export function findGoodsById(id: number) {
   return goodsList.value.find(g => g.id === id)
 }
+const savedFavoriteIds = getGoodsFavorites()
+
+goodsList.value.forEach(item => {
+  item.favorite = savedFavoriteIds.includes(item.id)
+})
