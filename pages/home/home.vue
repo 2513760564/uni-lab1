@@ -73,9 +73,12 @@
 <script setup lang="ts">
 
 function openNotice() {
-  uni.navigateTo({
-    url: '/pages/notice/notice'
-  })
+  const stack = getCurrentPages()
+  if (stack.length > 1 && stack[stack.length - 2].route === 'pages/notice/notice') {
+    uni.navigateBack()
+  } else {
+    uni.navigateTo({ url: '/pages/notice/notice' })
+  }
 }	
 
 interface Service {

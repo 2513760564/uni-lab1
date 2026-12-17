@@ -1,5 +1,5 @@
-
 <template>
+  <view class="profile-shell">
 
       <!-- 第一部分：头部资料区，纵向布局 -->
       <view class="header">
@@ -25,7 +25,7 @@
         <text class="nickname">{{ nickname }}</text>
 
         <text class="subtitle">
-          移动应用开发 · 学习成长
+          {{ major || '移动应用开发 · 学习成长' }}
         </text>
 
         <!-- 标签区：横向布局，支持自动换行 -->
@@ -95,21 +95,29 @@
           点击上方已有标签即可删除，最多6个标签
         </text>
       </view>
-	  
+
 	  <view class="local-profile-entry"
 	    @tap="openLocalProfile">
 	    <view class="local-profile-icon">我</view>
-	  
+
 	    <view class="local-profile-info">
 	      <text class="local-profile-title">本地用户资料</text>
 	      <text class="local-profile-desc">
 	        编辑昵称、专业与本地存储信息
 	      </text>
 	    </view>
-	  
+
 	    <text class="local-profile-arrow">›</text>
 	  </view>
 
+      <view class="tag-card">
+        <text class="section-title">综合项目 · 我的</text>
+        <text class="section-description">已收藏 {{ noticeStore.shared.favIds.length }} 条通知</text>
+        <button class="project-btn" @tap="openFavorites">查看我的收藏</button>
+        <button class="project-btn" @tap="clearCache">清除通知缓存</button>
+        <button class="project-btn" @tap="resetProfile">重置本地用户资料</button>
+        <text class="hint">缓存仅指内存中的通知列表；重置资料不删除收藏或待办。</text>
+      </view>
       <!-- 第四部分：功能菜单，自定义组件 -->
       <view class="menu">
         <text class="section-title">学习服务</text>
@@ -140,14 +148,27 @@
           学习概览为实验示例数据
         </text>
       </view>
+  </view>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { getLocalUser, clearLocalUser } from '@/common/storage'
+import { noticeStore } from '@/stores/notice'
 import MenuItem from '../../components/MenuItem.vue'
 
 // 一、响应式个人信息
-const nickname = ref<string>('开发者小王')
+const nickname = ref<string>('访客')
+const major = ref('')
+function restoreProfile() {
+  try { const user=getLocalUser(); nickname.value=user.nickname||'访客'; major.value=user.major }
+  catch { uni.showToast({title:'资料读取失败',icon:'none'}) }
+}
+onShow(()=>{restoreProfile();noticeStore.restoreFavorites()})
+function openFavorites(){uni.navigateTo({url:'/pages/favorites/favorites'})}
+function clearCache(){noticeStore.clearNoticeCache();uni.showToast({title:'通知缓存已清除',icon:'none'})}
+function resetProfile(){uni.showModal({title:'重置资料',content:'仅清除本地昵称和专业，确定吗？',success(res){if(!res.confirm)return;try{clearLocalUser();restoreProfile();uni.showToast({title:'已重置',icon:'none'})}catch{uni.showToast({title:'重置失败',icon:'none'})}}})}
 
 const tags = ref<string[]>([
   'UniApp 达人',
@@ -254,6 +275,8 @@ function handleMenu(text: string): void {
 </script>
 
 <style scoped>
+.profile-shell { max-width:720px; min-height:100vh; margin:0 auto; background:#f2f4f8; padding-bottom:24rpx; box-sizing:border-box; }
+.project-btn { width:100%; margin-top:16rpx; color:#1f3a8c; font-size:26rpx; background:#edf2fa; }
 /* 页面整体：纵向弹性布局 */
 .page {
   width: 100%;
@@ -265,7 +288,7 @@ function handleMenu(text: string): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  
+
 }
 
 .container {
@@ -505,8 +528,8 @@ function handleMenu(text: string): void {
   .stat {
     flex: 0 0 50%;
   }
-  
-  
+
+
 
   .stat:last-child {
     flex: 0 0 100%;

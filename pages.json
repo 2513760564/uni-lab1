@@ -1,6 +1,13 @@
 {
   "pages": [
     {
+      "path": "pages/notice/notice",
+      "style": {
+        "navigationBarTitleText": "校园通知",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/home/home",
       "style": {
         "navigationBarTitleText": "CampusHub"
@@ -31,13 +38,6 @@
       }
     },
     {
-      "path": "pages/notice/notice",
-      "style": {
-        "navigationBarTitleText": "校园通知",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
       "path": "pages/local-profile/local-profile",
       "style": {
         "navigationBarTitleText": "本地用户资料"
@@ -47,6 +47,18 @@
       "path": "pages/todo/todo",
       "style": {
         "navigationBarTitleText": "校园待办"
+      }
+    },
+    {
+      "path": "pages/notice-detail/notice-detail",
+      "style": {
+        "navigationBarTitleText": "通知详情"
+      }
+    },
+    {
+      "path": "pages/favorites/favorites",
+      "style": {
+        "navigationBarTitleText": "我的收藏"
       }
     }
   ],
