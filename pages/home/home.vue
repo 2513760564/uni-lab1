@@ -1,4 +1,3 @@
-
 <template>
   <view class="page">
 
@@ -8,15 +7,15 @@
       <text class="subtitle">让校园生活更加简单、高效</text>
       <text class="tag">智慧校园 · 学习生活</text>
     </view>
-	
+
 	<view class="notice-entry" @tap="openNotice">
 	  <view class="notice-icon">讯</view>
-	
+
 	  <view class="notice-info">
 	    <text class="notice-title">校园通知</text>
 	    <text class="notice-desc">网络通知与本地收藏</text>
 	  </view>
-	
+
 	  <text class="notice-arrow">›</text>
 	</view>
 
@@ -72,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-	
+
 function openNotice() {
   uni.navigateTo({
     url: '/pages/notice/notice'
@@ -90,7 +89,7 @@ interface Service {
 }
 
 const stats = [
-  { value: '03', label: '学习模块' },
+  { value: '04', label: '学习模块' },
   { value: '02', label: '目标平台' },
   { value: '01', label: '统一应用' }
 ]
@@ -104,6 +103,15 @@ const services: Service[] = [
     color: '#1F3A8C',
     bg: '#E4EDFF',
     path: '/pages/goods/goods'
+  },
+  {
+    id: 3,
+    name: '校园待办',
+    desc: '添加、完成与管理学习任务',
+    icon: '待',
+    color: '#7855cb',
+    bg: '#eee9ff',
+    path: '/pages/todo/todo'
   },
   {
     id: 2,
@@ -219,6 +227,7 @@ function openPage(path: string) {
 
 .card {
   width: 48%;
+  margin-bottom: 18rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
